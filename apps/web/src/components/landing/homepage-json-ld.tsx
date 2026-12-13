@@ -1,8 +1,8 @@
 import { SITE_URL, SOCIAL_LINKS } from "@/constants/site-constants";
-import { getTranslation } from "@i18next-toolkit/nextjs-approuter/server";
+import { getServerTranslation } from "@/lib/i18n-server";
 
 export async function HomepageJsonLd({ locale }: { locale: string }) {
-	const { t } = await getTranslation(locale);
+	const { t } = getServerTranslation(locale);
 
 	const faqItems = [
 		{

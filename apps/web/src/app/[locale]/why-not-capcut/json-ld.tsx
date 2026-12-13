@@ -1,8 +1,8 @@
 import { SITE_URL } from "@/constants/site-constants";
-import { getTranslation } from "@i18next-toolkit/nextjs-approuter/server";
+import { getServerTranslation } from "@/lib/i18n-server";
 
 export async function ComparisonJsonLd({ locale }: { locale: string }) {
-	const { t } = await getTranslation(locale);
+	const { t } = getServerTranslation(locale);
 
 	const faqItems = [
 		{

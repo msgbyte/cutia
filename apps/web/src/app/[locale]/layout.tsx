@@ -1,15 +1,11 @@
 import type { Viewport } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
-import { BotIdClient } from "botid/client";
 import { ThemeProvider } from "next-themes";
+import { I18nProvider } from "@/components/providers/i18n-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { I18nProvider } from "@/components/providers/i18n-provider";
-import {
-	getMessages,
-	initServerI18n,
-} from "@i18next-toolkit/nextjs-approuter/server";
+import { getServerMessages } from "@/lib/i18n-server";
 import { i18nConfig } from "../../i18n.config";
 import { baseMetaData } from "../metadata";
 import "../globals.css";
@@ -21,15 +17,6 @@ export const metadata = baseMetaData;
 export const viewport: Viewport = {
 	viewportFit: "cover",
 };
-
-initServerI18n(i18nConfig);
-
-const protectedRoutes = [
-	{
-		path: "/none",
-		method: "GET",
-	},
-];
 
 export function generateStaticParams() {
 	return i18nConfig.locales.map((locale) => ({ locale }));
@@ -44,12 +31,11 @@ export default async function RootLayout({
 }) {
 	// Reading the URL locale instead of cookies keeps pages eligible for prerendering.
 	const { locale } = await params;
-	const messages = await getMessages(locale);
+	const messages = getServerMessages(locale);
 
 	return (
 		<html lang={locale} suppressHydrationWarning>
 			<head>
-				<BotIdClient protect={protectedRoutes} />
 				<Script
 					src="https://app.tianji.dev/tracker.js"
 					data-website-id="cmm637ekbb51pbiglgy2s7n6k"
