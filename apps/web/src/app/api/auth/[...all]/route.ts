@@ -1,8 +1,6 @@
-import { auth, isAuthEnabled } from "@/lib/auth/server";
-import { NextResponse } from "next/server";
+import { getAuth, isAuthEnabled } from "@/lib/auth/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { toNextJsHandler } from "better-auth/next-js";
-
-const authHandlers = isAuthEnabled() ? toNextJsHandler(auth) : null;
 
 function buildAuthDisabledResponse() {
 	return NextResponse.json(
@@ -14,5 +12,24 @@ function buildAuthDisabledResponse() {
 	);
 }
 
-export const GET = authHandlers?.GET ?? buildAuthDisabledResponse;
-export const POST = authHandlers?.POST ?? buildAuthDisabledResponse;
+let cachedHandlers: ReturnType<typeof toNextJsHandler> | null = null;
+
+function getAuthHandlers() {
+	if (!isAuthEnabled()) {
+		return null;
+	}
+	if (!cachedHandlers) {
+		cachedHandlers = toNextJsHandler(getAuth());
+	}
+	return cachedHandlers;
+}
+
+export async function GET(request: NextRequest) {
+	const handlers = getAuthHandlers();
+	return handlers ? handlers.GET(request) : buildAuthDisabledResponse();
+}
+
+export async function POST(request: NextRequest) {
+	const handlers = getAuthHandlers();
+	return handlers ? handlers.POST(request) : buildAuthDisabledResponse();
+}
