@@ -17,5 +17,7 @@ bun.lockb
 # Twiggy
 .cursor/rules/file-structure.mdc
 .vercel
+.open-next
+.wrangler
 
 .DS_Store

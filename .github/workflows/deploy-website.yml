@@ -1,22 +1,30 @@
-name: "Deploy"
+name: "Deploy Website"
 
 on:
   push:
     branches:
       - main
     paths:
+      - ".github/workflows/deploy-website.yml"
       - "apps/web/**"
+      - "packages/**"
+      - "package.json"
+      - "bun.lock"
   workflow_dispatch:
 
-env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: prj_d4NEzJDpkorPZVfJtW1aWYsdlpMj
+concurrency:
+  group: deploy-website
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -28,14 +36,21 @@ jobs:
         with:
           bun-version: latest
 
-      - name: Install Vercel CLI
-        run: npm install --global vercel@latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
-      - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Build for Cloudflare Workers
+        working-directory: apps/web
+        env:
+          NODE_ENV: production
+          NEXT_PUBLIC_SITE_URL: https://cutia.msgbyte.com
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: bun run cf:build
 
-      - name: Build Project Artifacts
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
-
-      - name: Deploy Project Artifacts to Vercel
-        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/web
+          command: deploy

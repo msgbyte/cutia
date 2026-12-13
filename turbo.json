@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**"],
+      "outputs": [".next/**", "!.next/cache/**", ".open-next/**"],
       "env": [
         "NODE_ENV",
         "NEXT_PUBLIC_SITE_URL",
@@ -12,7 +12,12 @@
         "UPSTASH_REDIS_REST_URL",
         "UPSTASH_REDIS_REST_TOKEN",
         "FREESOUND_CLIENT_ID",
-        "FREESOUND_API_KEY"
+        "FREESOUND_API_KEY",
+        "R2_ACCOUNT_ID",
+        "R2_ACCESS_KEY_ID",
+        "R2_SECRET_ACCESS_KEY",
+        "R2_BUCKET_NAME",
+        "R2_PUBLIC_URL"
       ]
     },
     "check-types": {
